@@ -1,0 +1,58 @@
+[
+  {
+    "drug_a": "Fluorouracil (5-FU)",
+    "drug_b": "Warfarin",
+    "severity": "major",
+    "mechanism": "5-FU inhibits CYP2C9 metabolism of warfarin, markedly increasing serum warfarin concentrations.",
+    "clinical_management": "Frequently monitor International Normalized Ratio (INR). Anticipate lowering warfarin maintenance dose by 30-50%."
+  },
+  {
+    "drug_a": "Methotrexate",
+    "drug_b": "Aspirin",
+    "severity": "major",
+    "mechanism": "Salicylates decrease renal clearance of methotrexate and displace it from plasma protein binding sites, leading to severe methotrexate toxicity.",
+    "clinical_management": "Avoid concurrent use; substitute analgesic or monitor complete blood count (CBC) and liver function enzymes intensely."
+  },
+  {
+    "drug_a": "Methotrexate",
+    "drug_b": "NSAIDs",
+    "severity": "major",
+    "mechanism": "NSAIDs impair renal perfusion and inhibit tubular secretion of methotrexate, causing myelosuppression and acute renal injury.",
+    "clinical_management": "Avoid co-administration with high-dose methotrexate; close renal and hematological surveillance."
+  },
+  {
+    "drug_a": "Doxycycline",
+    "drug_b": "Warfarin",
+    "severity": "moderate",
+    "mechanism": "Tetracyclines depress plasma prothrombin activity and suppress intestinal flora producing Vitamin K, potentiating anticoagulant effect.",
+    "clinical_management": "Monitor prothrombin time / INR closely when initiating or discontinuing doxycycline."
+  },
+  {
+    "drug_a": "Doxycycline",
+    "drug_b": "Isotretinoin",
+    "severity": "major",
+    "mechanism": "Combination significantly elevates intracranial pressure, causing pseudotumor cerebri (benign intracranial hypertension).",
+    "clinical_management": "Strictly contraindicated. Maintain at least a 7-day washout window between therapies."
+  },
+  {
+    "drug_a": "Pembrolizumab",
+    "drug_b": "Clobetasol Propionate",
+    "severity": "moderate",
+    "mechanism": "Systemic absorption of potent corticosteroids can interfere with the pharmacodynamic immune-activating efficacy of PD-1 checkpoint inhibition.",
+    "clinical_management": "Use only low-potency topicals or limit application area; reserve high-potency steroids for grade 3/4 immune-related adverse events."
+  },
+  {
+    "drug_a": "Vismodegib",
+    "drug_b": "Atorvastatin",
+    "severity": "minor",
+    "mechanism": "Both agents independently carry risk of skeletal muscle toxicity, potentially compounding muscle cramp and myopathy frequency.",
+    "clinical_management": "Monitor for creatine kinase elevation and unexplained muscle soreness or weakness."
+  },
+  {
+    "drug_a": "Lisinopril",
+    "drug_b": "Aspirin",
+    "severity": "minor",
+    "mechanism": "High-dose aspirin inhibits renal prostaglandin synthesis, attenuating the antihypertensive efficacy of ACE inhibitors.",
+    "clinical_management": "Low-dose cardioprotective aspirin (81-100mg) generally acceptable; monitor blood pressure."
+  }
+]

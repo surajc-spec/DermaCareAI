@@ -1,0 +1,11 @@
+# Node & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.log

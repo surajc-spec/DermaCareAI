@@ -1,0 +1,152 @@
+[
+  {
+    "id": "DRUG_001",
+    "name": "Fluorouracil (5-FU)",
+    "class": "Antineoplastic / Pyrimidine analog",
+    "category": "Topical antineoplastic",
+    "indications": ["Actinic keratosis", "Superficial basal cell carcinoma"],
+    "contraindications": ["Pregnancy", "Dihydropyrimidine dehydrogenase (DPD) deficiency"],
+    "common_adrs": ["Severe local erythema", "Pain", "Burning", "Ulceration", "Photosensitivity"],
+    "interaction_flags": ["Warfarin", "Brivudine", "Sorivudine"]
+  },
+  {
+    "id": "DRUG_002",
+    "name": "Imiquimod",
+    "class": "Immune response modifier",
+    "category": "Topical immunomodulator",
+    "indications": ["Actinic keratosis", "Superficial basal cell carcinoma", "External genital warts"],
+    "contraindications": ["Autoimmune skin disease exacerbation", "Open wounds"],
+    "common_adrs": ["Erythema", "Crusting", "Erosion", "Flu-like systemic symptoms", "Localized pruritus"],
+    "interaction_flags": ["Immunosuppressive agents", "Systemic corticosteroids"]
+  },
+  {
+    "id": "DRUG_003",
+    "name": "Vismodegib",
+    "class": "Hedgehog pathway inhibitor",
+    "category": "Targeted antineoplastic",
+    "indications": ["Metastatic basal cell carcinoma", "Locally advanced BCC not amenable to surgery/radiation"],
+    "contraindications": ["Pregnancy (strict teratogenicity)", "Breastfeeding"],
+    "common_adrs": ["Muscle spasms", "Alopecia", "Dysgeusia", "Weight loss", "Fatigue", "Amenorrhea"],
+    "interaction_flags": ["CYP3A4 inducers", "Proton pump inhibitors", "P-glycoprotein inhibitors"]
+  },
+  {
+    "id": "DRUG_004",
+    "name": "Pembrolizumab",
+    "class": "PD-1 receptor blocker (Monoclonal antibody)",
+    "category": "Immune checkpoint inhibitor",
+    "indications": ["Unresectable or metastatic melanoma", "Cutaneous squamous cell carcinoma"],
+    "contraindications": ["Severe active autoimmune disease", "Organ transplantation"],
+    "common_adrs": ["Immune-mediated pneumonitis", "Colitis", "Hepatitis", "Endocrinopathies", "Pruritus", "Rash"],
+    "interaction_flags": ["Systemic corticosteroids", "Immunosuppressants"]
+  },
+  {
+    "id": "DRUG_005",
+    "name": "Dabrafenib",
+    "class": "BRAF kinase inhibitor",
+    "category": "Targeted therapy",
+    "indications": ["BRAF V600E mutation-positive metastatic melanoma"],
+    "contraindications": ["BRAF wild-type melanoma (paradoxical tumor promotion)"],
+    "common_adrs": ["Hyperkeratosis", "Secondary cutaneous malignancies", "Pyrexia", "Arthralgia", "Alopecia"],
+    "interaction_flags": ["Trametinib", "CYP3A4 inducers", "Warfarin", "Digoxin"]
+  },
+  {
+    "id": "DRUG_006",
+    "name": "Trametinib",
+    "class": "MEK kinase inhibitor",
+    "category": "Targeted therapy",
+    "indications": ["BRAF V600E/K mutant melanoma (with Dabrafenib)"],
+    "contraindications": ["History of retinal vein occlusion", "Severe cardiac dysfunction"],
+    "common_adrs": ["Acneiform rash", "Lymphedema", "Hypertension", "Diarrhea", "Visual disturbances"],
+    "interaction_flags": ["Dabrafenib", "CYP inducers"]
+  },
+  {
+    "id": "DRUG_007",
+    "name": "Clobetasol Propionate",
+    "class": "Super-potent topical corticosteroid (Class I)",
+    "category": "Topical anti-inflammatory",
+    "indications": ["Severe dermatoses", "Post-excisional inflammatory management", "Lichenoid reactions"],
+    "contraindications": ["Untreated bacterial/fungal skin infections", "Rosacea", "Perioral dermatitis"],
+    "common_adrs": ["Cutaneous atrophy", "Telangiectasia", "Striae", "HPA axis suppression"],
+    "interaction_flags": ["Other topical corticosteroids", "CYP3A4 strong inhibitors"]
+  },
+  {
+    "id": "DRUG_008",
+    "name": "Doxycycline",
+    "class": "Tetracycline antibiotic",
+    "category": "Antibiotic / Anti-inflammatory",
+    "indications": ["Post-surgical wound prophylaxis", "Rosacea", "Bacterial skin infections"],
+    "contraindications": ["Pregnancy", "Children <8 years", "Tetracycline hypersensitivity"],
+    "common_adrs": ["Photosensitivity", "Esophagitis", "GI distress", "Tooth discoloration in pediatrics"],
+    "interaction_flags": ["Warfarin", "Antacids with Calcium/Magnesium/Iron", "Oral contraceptives", "Retinoids", "Isotretinoin"]
+  },
+  {
+    "id": "DRUG_009",
+    "name": "Isotretinoin",
+    "class": "Systemic Retinoid",
+    "category": "Dermatologic antineoplastic / anti-acne",
+    "indications": ["Severe recalcitrant acne", "Off-label chemoprevention of non-melanoma skin cancer"],
+    "contraindications": ["Pregnancy (IPLEDGE strict)", "Hepatic impairment", "Hyperlipidemia"],
+    "common_adrs": ["Severe teratogenicity", "Mucocutaneous xerosis", "Cheilitis", "Elevated transaminases", "Hypertriglyceridemia"],
+    "interaction_flags": ["Tetracyclines", "Vitamin A supplements", "Methotrexate", "St. John's Wort"]
+  },
+  {
+    "id": "DRUG_010",
+    "name": "Methotrexate",
+    "class": "Folate antimetabolite",
+    "category": "Immunosuppressant / Antineoplastic",
+    "indications": ["Severe psoriasis", "Cutaneous T-cell lymphoma"],
+    "contraindications": ["Pregnancy", "Alcoholism", "Pre-existing blood dyscrasias", "Hepatic/renal failure"],
+    "common_adrs": ["Bone marrow suppression", "Hepatotoxicity", "Ulcerative stomatitis", "Nausea", "Pneumonitis"],
+    "interaction_flags": ["NSAIDs", "Aspirin", "Penicillins", "Proton pump inhibitors", "Trimethoprim-sulfamethoxazole"]
+  },
+  {
+    "id": "DRUG_011",
+    "name": "Warfarin",
+    "class": "Vitamin K antagonist",
+    "category": "Anticoagulant (Chronic)",
+    "indications": ["Atrial fibrillation", "Deep vein thrombosis", "Mechanical heart valves"],
+    "contraindications": ["Active pathological bleeding", "Pregnancy"],
+    "common_adrs": ["Hemorrhage", "Tissue necrosis", "Purple toe syndrome"],
+    "interaction_flags": ["Fluorouracil (5-FU)", "Doxycycline", "Aspirin", "NSAIDs", "Acetaminophen high dose"]
+  },
+  {
+    "id": "DRUG_012",
+    "name": "Aspirin",
+    "class": "Antiplatelet / Salicylate NSAID",
+    "category": "Cardiovascular / Antiplatelet",
+    "indications": ["Secondary cardiovascular prevention", "Stroke prevention"],
+    "contraindications": ["Active peptic ulcer disease", "Bleeding diathesis", "Aspirin-exacerbated respiratory disease"],
+    "common_adrs": ["GI ulceration", "Post-excisional surgical bleeding", "Tinnitus"],
+    "interaction_flags": ["Warfarin", "Methotrexate", "NSAIDs", "Heparin"]
+  },
+  {
+    "id": "DRUG_013",
+    "name": "Lisinopril",
+    "class": "ACE Inhibitor",
+    "category": "Antihypertensive (Chronic)",
+    "indications": ["Hypertension", "Heart failure", "Diabetic nephropathy"],
+    "contraindications": ["History of ACEi angioedema", "Pregnancy", "Bilateral renal artery stenosis"],
+    "common_adrs": ["Dry cough", "Hyperkalemia", "Angioedema", "Dizziness"],
+    "interaction_flags": ["Potassium-sparing diuretics", "NSAIDs", "Lithium", "Sacubitril"]
+  },
+  {
+    "id": "DRUG_014",
+    "name": "Metformin",
+    "class": "Biguanide",
+    "category": "Antidiabetic (Chronic)",
+    "indications": ["Type 2 Diabetes Mellitus"],
+    "contraindications": ["Severe renal impairment (eGFR <30)", "Metabolic acidosis"],
+    "common_adrs": ["GI distress", "Lactic acidosis (rare)", "Vitamin B12 deficiency"],
+    "interaction_flags": ["Iodinated radiocontrast agents", "Cimetidine", "Alcohol"]
+  },
+  {
+    "id": "DRUG_015",
+    "name": "Atorvastatin",
+    "class": "HMG-CoA reductase inhibitor",
+    "category": "Lipid-lowering agent (Chronic)",
+    "indications": ["Hypercholesterolemia", "Atherosclerotic cardiovascular disease prophylaxis"],
+    "contraindications": ["Active liver disease", "Pregnancy"],
+    "common_adrs": ["Myopathy", "Rhabdomyolysis", "Elevated transaminases", "Dyspepsia"],
+    "interaction_flags": ["Clarithromycin", "Cyclosporine", "Gemfibrozil", "Ketoconazole"]
+  }
+]

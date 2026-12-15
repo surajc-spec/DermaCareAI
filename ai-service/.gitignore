@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Generated heatmaps & large model weights (>100MB GitHub limit)
+heatmaps/
+models/*.h5
+models/*.pt
+models/*.pth
+models/*.keras
+*.log
