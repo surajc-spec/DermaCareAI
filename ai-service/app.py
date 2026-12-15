@@ -33,6 +33,104 @@ HEATMAPS_DIR = os.path.join(os.path.dirname(__file__), "heatmaps")
 os.makedirs(HEATMAPS_DIR, exist_ok=True)
 
 loaded_models = {}
+multiclass_bundle = None
+
+HAM10000_LABELS = {
+    "akiec": ("Actinic Keratoses / Intraepithelial Carcinoma", True),
+    "bcc": ("Basal Cell Carcinoma", True),
+    "bkl": ("Benign Keratosis-like Lesions", False),
+    "df": ("Dermatofibroma", False),
+    "mel": ("Melanoma", True),
+    "nv": ("Melanocytic Nevi", False),
+    "vasc": ("Vascular Lesions", False),
+}
+
+def get_multiclass_model():
+    """Lazily load PyTorch ConvNeXt-Small 7-class HAM10000 model if present."""
+    global multiclass_bundle
+    if multiclass_bundle is not None:
+        return multiclass_bundle
+
+    pt_path = os.path.join(MODELS_DIR, "skin_models_convnext_small_ham10000.pt")
+    if not os.path.exists(pt_path):
+        return None
+
+    import torch
+    import torch.nn as nn
+    from torchvision import transforms, models
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt = torch.load(pt_path, map_location=device, weights_only=False)
+    classes = ckpt.get("classes", ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"])
+    img_size = int(ckpt.get("img_size", 300))
+
+    model = models.convnext_small(weights=None)
+    in_features = model.classifier[2].in_features
+    model.classifier[2] = nn.Sequential(
+        nn.Dropout(0.3),
+        nn.Linear(in_features, len(classes)),
+    )
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.to(device)
+    model.eval()
+
+    eval_transform = transforms.Compose([
+        transforms.Resize((img_size, img_size)),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+    ])
+
+    multiclass_bundle = {
+        "model": model,
+        "device": device,
+        "classes": classes,
+        "transform": eval_transform,
+    }
+    print(f"Loaded 7-class ConvNeXt-Small model from {pt_path} on {device}")
+    return multiclass_bundle
+
+def predict_multiclass(pil_img: Image.Image):
+    """Run 7-class HAM10000 subtype prediction using ConvNeXt-Small."""
+    bundle = get_multiclass_model()
+    if bundle is None:
+        return None
+
+    import torch
+    tensor = bundle["transform"](pil_img).unsqueeze(0).to(bundle["device"])
+    with torch.no_grad():
+        logits = bundle["model"](tensor)
+        probs = torch.softmax(logits, dim=1)[0].cpu().numpy()
+
+    classes = bundle["classes"]
+    all_probs = {c: float(probs[i]) for i, c in enumerate(classes)}
+    ranked = sorted(all_probs.items(), key=lambda x: x[1], reverse=True)
+    top_code, top_prob = ranked[0]
+    top_name, top_is_mal = HAM10000_LABELS.get(top_code, (top_code.upper(), False))
+
+    mal_group_prob = sum(
+        p for c, p in all_probs.items() if HAM10000_LABELS.get(c, ("", False))[1]
+    )
+
+    top_3 = [
+        {
+            "code": code,
+            "name": HAM10000_LABELS.get(code, (code.upper(), False))[0],
+            "is_malignant_subtype": HAM10000_LABELS.get(code, ("", False))[1],
+            "probability": float(prob),
+        }
+        for code, prob in ranked[:3]
+    ]
+
+    return {
+        "predicted_code": top_code,
+        "predicted_name": top_name,
+        "confidence": float(top_prob),
+        "is_malignant_subtype": top_is_mal,
+        "malignant_group_prob": float(mal_group_prob),
+        "top_3": top_3,
+        "all_probabilities": all_probs,
+        "model_name": "ConvNeXt-Small (HAM10000 7-Class)",
+    }
 
 def get_model(model_name: str = "skin_models_mobilenetv2"):
     """Load model lazily and cache in memory."""
@@ -202,6 +300,7 @@ def health():
         "status": "healthy",
         "service": "DermaCare AI Inference Microservice",
         "models_available": [f for f in os.listdir(MODELS_DIR) if f.endswith('.h5')],
+        "multiclass_available": os.path.exists(os.path.join(MODELS_DIR, "skin_models_convnext_small_ham10000.pt")),
         "disclaimer": "DECISION SUPPORT ONLY"
     }
 
@@ -242,12 +341,20 @@ async def run_prediction(
            else "homogeneous central melanocytic pattern.")
     )
 
+    # 4. 7-Class HAM10000 Subtype Classification (ConvNeXt-Small)
+    multiclass_result = None
+    try:
+        multiclass_result = predict_multiclass(pil_img)
+    except Exception as mc_err:
+        print("Multiclass inference warning:", str(mc_err))
+
     return {
         "label": label,
         "confidence": confidence,
         "raw_malignant_prob": raw_malignant_prob,
         "risk_level": risk_level,
         "lesion_metrics": lesion_metrics,
+        "multiclass": multiclass_result,
         "gradcam_relative_path": f"/heatmaps/{heatmap_id}",
         "gradcam_description": gradcam_description,
         "clinical_note": clinical_note,

@@ -284,6 +284,54 @@ export const PatientDetailPage = () => {
                     ? 'Morphological analysis demonstrates typical benign dermoscopic architecture without atypical network pigmentation or regression structures.'
                     : 'Morphological confidence falls within intermediate diagnostic boundaries (40% to 60%). Recommend physical dermatoscopic examination or tissue biopsy.'}
                 </p>
+
+                {/* 7-Class HAM10000 Subtype & Top-3 Differential (ConvNeXt-Small) */}
+                {selectedVisit.multiclass_prediction?.predicted_code && (
+                  <div className="mt-3 pt-3 border-t border-slate-100 max-w-2xl">
+                    <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        7-Class Lesion Subtype (ConvNeXt-Small)
+                      </span>
+                      <span
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                          selectedVisit.multiclass_prediction.is_malignant_subtype
+                            ? 'bg-red-50 text-red-700 border-red-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        {selectedVisit.multiclass_prediction.predicted_name} (
+                        {selectedVisit.multiclass_prediction.predicted_code.toUpperCase()}) —{' '}
+                        {(selectedVisit.multiclass_prediction.confidence * 100).toFixed(1)}%
+                      </span>
+                    </div>
+
+                    {selectedVisit.multiclass_prediction.top_3?.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {selectedVisit.multiclass_prediction.top_3.map((item) => (
+                          <div
+                            key={item.code}
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                          >
+                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+                              <span className="truncate pr-1">
+                                {item.name} ({item.code.toUpperCase()})
+                              </span>
+                              <span>{(item.probability * 100).toFixed(1)}%</span>
+                            </div>
+                            <div className="mt-1 h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  item.is_malignant_subtype ? 'bg-red-500' : 'bg-brand-600'
+                                }`}
+                                style={{ width: `${Math.min(100, item.probability * 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Lesion Morphometry Quick Stat Box */}

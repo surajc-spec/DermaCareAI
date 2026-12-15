@@ -131,6 +131,9 @@ export const uploadVisitImage = async (req, res) => {
       if (aiResult.lesion_metrics) {
         visit.lesion_metrics = aiResult.lesion_metrics;
       }
+      if (aiResult.multiclass) {
+        visit.multiclass_prediction = aiResult.multiclass;
+      }
       visit.risk_level = aiResult.risk_level;
       visit.gradcam_path = aiResult.gradcam_relative_path;
     } catch (aiErr) {
@@ -236,6 +239,9 @@ export const analyzeVisitLesion = async (req, res) => {
     };
     if (aiResult.lesion_metrics) {
       visit.lesion_metrics = aiResult.lesion_metrics;
+    }
+    if (aiResult.multiclass) {
+      visit.multiclass_prediction = aiResult.multiclass;
     }
     visit.gradcam_path = gradcamUrl;
     visit.risk_level = finalRisk;

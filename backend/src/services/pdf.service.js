@@ -148,10 +148,15 @@ export const generatePdfReport = async ({
     doc.fillColor(assessColor).fontSize(10.5).font('Helvetica-Bold')
       .text(`AI PREDICTION: ${label.toUpperCase()} ${isMalignant ? '(CANCEROUS)' : isInconclusive ? '(INCONCLUSIVE)' : '(NON-CANCEROUS)'}`, 48, y + 7);
 
+    const mc = visit.multiclass_prediction;
+    const subtypeText = mc?.predicted_code
+      ? `Subtype: ${mc.predicted_name} (${mc.predicted_code.toUpperCase()})`
+      : `Progression Trend: ${trendText}`;
+
     doc.fillColor(textDark).fontSize(8.5).font('Helvetica')
       .text(`Confidence: ${confVal}`, 48, y + 23)
-      .text(`Risk Tier: ${riskTier.toUpperCase()}`, 210, y + 23)
-      .text(`Progression Trend: ${trendText}`, 375, y + 23);
+      .text(`Risk Tier: ${riskTier.toUpperCase()}`, 175, y + 23)
+      .text(subtypeText, 290, y + 23, { width: 255, ellipsis: true });
 
     y += 46;
 

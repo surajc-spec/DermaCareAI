@@ -84,6 +84,26 @@ const visitSchema = new mongoose.Schema(
       type: predictionSchema,
       default: null,
     },
+    multiclass_prediction: {
+      type: {
+        predicted_code: { type: String },
+        predicted_name: { type: String },
+        confidence: { type: Number },
+        is_malignant_subtype: { type: Boolean },
+        malignant_group_prob: { type: Number },
+        top_3: [
+          {
+            code: String,
+            name: String,
+            is_malignant_subtype: Boolean,
+            probability: Number,
+          },
+        ],
+        all_probabilities: { type: mongoose.Schema.Types.Mixed },
+        model_name: { type: String },
+      },
+      default: null,
+    },
     risk_level: {
       type: String,
       enum: ['Low', 'Medium', 'High', 'Urgent', null],
