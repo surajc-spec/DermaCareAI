@@ -82,7 +82,7 @@ export const generatePdfReport = async ({
       const footerY = 808;
       doc.moveTo(36, footerY).lineTo(559, footerY).strokeColor(borderGrey).lineWidth(0.75).stroke();
       doc.fillColor(textMuted).fontSize(7).font('Helvetica')
-        .text('CONFIDENTIAL — FOR CLINICAL DECISION SUPPORT ONLY. NOT A REPLACEMENT FOR HISTOPATHOLOGICAL DIAGNOSIS.', 36, footerY + 6, { width: 440 })
+        .text('Clinical decision support only. Not a replacement for clinical judgment. Must be correlated histopathologically.', 36, footerY + 6, { width: 440 })
         .text('Page 1 of 1', 480, footerY + 6, { align: 'right', width: 79 });
     };
 
@@ -106,9 +106,17 @@ export const generatePdfReport = async ({
     doc.rect(36, y, 523, 46).fill(cardBg);
     doc.rect(36, y, 523, 46).strokeColor(borderGrey).lineWidth(0.75).stroke();
 
+    const SEEDED_NAMES = ['Eleanor Vance', 'Marcus Sterling', 'Sophia Chen', 'Arthur Pendelton', 'Rachel Rivera'];
+    const isSimulatedPatient = Boolean(patient.is_simulated || SEEDED_NAMES.includes(patient.name));
+
     // Column 1
     doc.fillColor(navyPrimary).fontSize(8).font('Helvetica-Bold').text('Patient:', 48, y + 7);
-    doc.fillColor(textDark).font('Helvetica').text(patient.name || 'N/A', 105, y + 7, { width: 175, ellipsis: true });
+    doc.fillColor(textDark).font('Helvetica').text(
+      `${patient.name || 'N/A'}${isSimulatedPatient ? ' [SIMULATED DATA]' : ''}`,
+      105,
+      y + 7,
+      { width: 175, ellipsis: true }
+    );
 
     doc.fillColor(navyPrimary).font('Helvetica-Bold').text('Age / Sex:', 48, y + 19);
     doc.fillColor(textDark).font('Helvetica').text(`${patient.age || 'N/A'} yrs / ${(patient.sex || 'N/A').toUpperCase()}`, 105, y + 19);
@@ -323,12 +331,12 @@ export const generatePdfReport = async ({
     if (hasAlerts) {
       const firstAlert = drugSafety.drugAlerts[0];
       doc.fillColor('#c2410c').fontSize(7.5).font('Helvetica-Bold')
-        .text(`DRUG SAFETY ALERT [${firstAlert.severity.toUpperCase()} — ${firstAlert.drug}]:`, 46, y + 6);
+        .text(`DRUG SAFETY ALERT [${firstAlert.severity.toUpperCase()} — ${firstAlert.drug}] (ADR risk profiling from a curated knowledge base):`, 46, y + 6, { width: 503, ellipsis: true });
       doc.fillColor(textDark).fontSize(7.5).font('Helvetica')
         .text(firstAlert.reason, 46, y + 18, { width: 503, height: 22, ellipsis: true });
     } else {
       doc.fillColor(textDark).fontSize(7.5).font('Helvetica')
-        .text('Drug Safety: No major drug-drug interactions or contraindications detected.', 46, y + 8);
+        .text('Safety Check: No major drug-drug interactions detected. (ADR risk profiling from a curated knowledge base.)', 46, y + 8);
     }
 
     y += drugBoxHeight + 10;

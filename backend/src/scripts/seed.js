@@ -259,6 +259,7 @@ const seedData = async () => {
 
       const patient = await Patient.create({
         ...p,
+        is_simulated: true,
         doctor_id: doctor._id,
       });
 

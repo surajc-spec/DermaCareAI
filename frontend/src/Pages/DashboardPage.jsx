@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { patientApi } from '../services/api';
-import { RiskBadge, TrendBadge, ClinicalDisclaimer } from '../Components/ClinicalBadges';
+import { RiskBadge, TrendBadge, ClinicalDisclaimer, SimulatedDataBadge, isSimulatedPatient } from '../Components/ClinicalBadges';
 import { Search, UserPlus, Filter, ChevronRight, Activity, LogOut, Clock, Calendar } from 'lucide-react';
 
 export const DashboardPage = () => {
@@ -168,9 +168,10 @@ export const DashboardPage = () => {
                       {patient.name.split(' ').map((n) => n[0]).join('')}
                     </div>
                     <div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                         <h3 className="text-sm font-bold text-slate-800">{patient.name}</h3>
                         <span className="text-xs text-slate-400">({patient.age}y, {patient.sex})</span>
+                        {isSimulatedPatient(patient) && <SimulatedDataBadge />}
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
                         History: {patient.medical_history || 'No significant prior history'}

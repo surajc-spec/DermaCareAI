@@ -89,11 +89,12 @@ export const getTreatmentSuggestions = (riskLevel, predictionLabel, bodyLocation
 /**
  * Drug Interaction & Safety Engine
  * Cross-checks patient current medications, suggested treatments, and allergies.
+ * Note: ADR output is rule-based ADR risk profiling from a curated knowledge base (not ML prediction).
  */
 export const checkDrugSafety = (patientMedications = [], proposedDrugs = [], patientAllergies = [], patientAge = 50) => {
   const alerts = [];
   const allergyConflicts = [];
-  const adrPredictions = [];
+  const adrProfiles = [];
 
   const allActiveDrugs = [...patientMedications, ...proposedDrugs];
 
@@ -138,7 +139,7 @@ export const checkDrugSafety = (patientMedications = [], proposedDrugs = [], pat
     }
   }
 
-  // 3. ADR Risk Profiling (Ranked by Age & Drug Risk)
+  // 3. ADR risk profiling from a curated knowledge base (Ranked by Age & Drug Risk)
   for (const drugName of allActiveDrugs) {
     const matchedCatalog = drugCatalog.find((c) =>
       drugName.toLowerCase().includes(c.name.toLowerCase()) ||
@@ -150,7 +151,7 @@ export const checkDrugSafety = (patientMedications = [], proposedDrugs = [], pat
       if (patientAge >= 65) riskScore += 1; // Elderly elevated clearance risk
       if (matchedCatalog.category.includes('antineoplastic')) riskScore += 2;
 
-      adrPredictions.push({
+      adrProfiles.push({
         drug: matchedCatalog.name,
         category: matchedCatalog.category,
         riskScore,
@@ -160,13 +161,15 @@ export const checkDrugSafety = (patientMedications = [], proposedDrugs = [], pat
     }
   }
 
-  adrPredictions.sort((a, b) => b.riskScore - a.riskScore);
+  adrProfiles.sort((a, b) => b.riskScore - a.riskScore);
 
   return {
     drugAlerts: alerts,
     allergyConflicts,
-    adrPredictions,
+    adrProfiles,
+    adrPredictions: adrProfiles,
+    adrMethodLabel: 'ADR risk profiling from a curated knowledge base.',
     hasSafetyWarning: alerts.length > 0 || allergyConflicts.length > 0,
-    disclaimer: 'DECISION SUPPORT ONLY — Drug database does not replace physician clinical discretion or pharmacist review.',
+    disclaimer: 'Clinical decision support only. Not a replacement for clinical judgment. Must be correlated histopathologically.',
   };
 };

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { patientApi, visitApi } from '../services/api';
-import { RiskBadge, TrendBadge, CancerStatusBadge, ClinicalDisclaimer } from '../Components/ClinicalBadges';
+import { RiskBadge, TrendBadge, CancerStatusBadge, ClinicalDisclaimer, SimulatedDataBadge, isSimulatedPatient } from '../Components/ClinicalBadges';
 import { MalignancyTrendChart } from '../Components/MalignancyTrendChart';
 import { LesionComparisonViewer } from '../Components/LesionComparisonViewer';
 import {
@@ -227,11 +227,12 @@ export const PatientDetailPage = () => {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-3 flex-wrap gap-y-1">
                 <h1 className="text-base font-bold text-slate-900">{patient.name}</h1>
                 <span className="text-xs text-slate-500 font-medium">
                   {patient.age}y, {patient.sex.toUpperCase()}
                 </span>
+                {isSimulatedPatient(patient) && <SimulatedDataBadge />}
                 {progression && <TrendBadge trend={progression.trend} />}
               </div>
               <p className="text-xs text-slate-400">
@@ -484,6 +485,39 @@ export const PatientDetailPage = () => {
           </div>
         )}
 
+        {/* Drug Safety & ADR Risk Profiling */}
+        {selectedVisit && (
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Pharmacovigilance &amp; Drug Safety Screening
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  ADR risk profiling from a curated knowledge base.
+                </p>
+              </div>
+              <span className="text-[11px] font-medium text-slate-500">
+                Active Meds: <strong className="text-slate-700">{selectedVisit.medications?.length > 0 ? selectedVisit.medications.join(', ') : 'None'}</strong>
+              </span>
+            </div>
+
+            {selectedVisit.drug_alerts?.length > 0 ? (
+              <div className="space-y-2">
+                {selectedVisit.drug_alerts.map((al, idx) => (
+                  <div key={idx} className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <span className="font-bold uppercase">[{al.severity}] {al.drug}:</span> {al.reason}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-600">
+                No major drug-drug interactions or allergy contraindications flagged for this consultation.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Sequential Comparison View (Prior vs Current) */}
         <LesionComparisonViewer currentVisit={selectedVisit} previousVisit={previousVisit} />
 
@@ -532,6 +566,8 @@ export const PatientDetailPage = () => {
             ))}
           </div>
         </div>
+
+        <ClinicalDisclaimer />
       </main>
 
       {/* Record New Consultation Modal */}

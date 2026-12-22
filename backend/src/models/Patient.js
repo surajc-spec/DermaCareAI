@@ -42,6 +42,10 @@ const patientSchema = new mongoose.Schema(
       enum: ['Type I', 'Type II', 'Type III', 'Type IV', 'Type V', 'Type VI', 'Unknown'],
       default: 'Unknown',
     },
+    is_simulated: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

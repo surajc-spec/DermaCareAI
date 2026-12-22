@@ -113,11 +113,31 @@ export const TrendBadge = ({ trend }) => {
   );
 };
 
+const SEEDED_PATIENT_NAMES = new Set([
+  'Eleanor Vance',
+  'Marcus Sterling',
+  'Sophia Chen',
+  'Arthur Pendelton',
+  'Rachel Rivera',
+]);
+
+export const isSimulatedPatient = (patient) =>
+  Boolean(patient?.is_simulated || SEEDED_PATIENT_NAMES.has(patient?.name));
+
+export const SimulatedDataBadge = () => (
+  <span
+    title="Seeded demonstration patient record"
+    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-300"
+  >
+    SIMULATED DATA
+  </span>
+);
+
 export const ClinicalDisclaimer = () => (
   <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 flex items-start space-x-2">
     <ShieldAlert className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
     <p>
-      <strong className="text-slate-800">Clinical Decision Support Disclaimer:</strong> DermaCare AI is designed strictly to assist clinicians in cutaneous lesion evaluation. It is never a definitive diagnosis or replacement for clinical judgment, dermatoscopic inspection, and histopathological correlation.
+      <strong className="text-slate-800">Clinical Decision Support Disclaimer:</strong> Clinical decision support only. Not a replacement for clinical judgment. Must be correlated histopathologically.
     </p>
   </div>
 );
