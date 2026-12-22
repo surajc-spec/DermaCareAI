@@ -2,7 +2,8 @@ import axios from 'axios';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 /**
  * Gemini Clinical Report Generation Service with Explainable AI (XAI)
@@ -94,7 +95,7 @@ Return ONLY valid JSON.
       size_evolution_explanation: sizeExplanationText,
       recommended_next_steps: nextStepsText,
       clinical_explanation: `Computer-assisted dermoscopic evaluation of the lesion located at ${bodyLocation} indicates a ${predictionLabel.toLowerCase()} profile (${(confidence * 100).toFixed(1)}% confidence, ${riskLevel} risk). Calibrated morphometry measures ${currentSizeMm} mm with ${borderPattern} border architecture. Neural activation saliency corresponds with focal peripheral pigment distribution.`,
-      draft_report_narrative: `EXPLAINABLE AI CLINICAL SUMMARY:\n\n1. Diagnostic Finding: ${predictionLabel} (${(confidence * 100).toFixed(1)}% | ${riskLevel} Risk).\n2. Morphometric Trajectory: ${previousSizeMm ? `Size changed from ${previousSizeMm}mm to ${currentSizeMm}mm (${sizeDeltaMm > 0 ? '+' : ''}${sizeDeltaMm}mm / ${sizeChangePercent}%)` : `Baseline diameter established at ${currentSizeMm}mm`}.\n3. Recommended Actions:\n${nextStepsText}\n\nATTENDING PHYSICIAN NOTE:\nThis computer-assisted assessment is supplementary to clinical examination. Histopathologic correlation recommended where clinically indicated.`,
+      draft_report_narrative: `EXPLAINABLE AI CLINICAL SUMMARY:\n\n1. Diagnostic Finding: ${predictionLabel} (${(confidence * 100).toFixed(1)}% | ${riskLevel} Risk).\n2. Morphometric Trajectory: ${previousSizeMm ? `Size changed from ${previousSizeMm}mm to ${currentSizeMm}mm (${sizeDeltaMm > 0 ? '+' : ''}${sizeDeltaMm}mm / ${sizeChangePercent}%)` : `Baseline diameter established at ${currentSizeMm}mm`}.\n3. Recommended Actions:\n${nextStepsText}\n\nATTENDING PHYSICIAN NOTE:\nClinical decision support only. Not a replacement for clinical judgment. Must be correlated histopathologically.`,
     };
   };
 

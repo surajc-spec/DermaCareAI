@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateProgressionTrend } from '../services/progression.service.js';
 import { checkDrugSafety, getTreatmentSuggestions } from '../services/treatment.service.js';
+import { generateClinicalReportNarrative } from '../services/gemini.service.js';
 
 test('Clinical Progression: Flags Deteriorating on rising malignancy probability', () => {
   const visits = [
@@ -74,4 +75,30 @@ test('Treatment Pathway: Assigns biopsy for urgent risk tier', () => {
   const pathway = getTreatmentSuggestions('Urgent', 'Malignant');
   assert.ok(pathway.pathway.includes('Biopsy'));
   assert.ok(pathway.interventions.length > 0);
+});
+
+test('Drug Safety: Labels ADR output as curated knowledge-base profiling', () => {
+  const safety = checkDrugSafety(['Warfarin'], [], [], 70);
+  assert.equal(safety.adrMethodLabel, 'ADR risk profiling from a curated knowledge base.');
+  assert.ok(Array.isArray(safety.adrProfiles));
+});
+
+test('Gemini Service: Offline fallback returns structured narrative and clinical disclaimer', async () => {
+  const narrative = await generateClinicalReportNarrative({
+    doctorName: 'Dr. Test',
+    patientName: 'Test Patient',
+    patientAge: 45,
+    patientSex: 'male',
+    bodyLocation: 'Left arm',
+    predictionLabel: 'Benign',
+    confidence: 0.92,
+    riskLevel: 'Low',
+    trend: 'STABLE',
+    trendReason: 'Baseline recorded',
+    treatmentSuggestion: 'Routine surveillance',
+  });
+  assert.ok(narrative.size_evolution_explanation);
+  assert.ok(narrative.recommended_next_steps);
+  assert.ok(narrative.clinical_explanation);
+  assert.ok(narrative.draft_report_narrative.includes('Must be correlated histopathologically.'));
 });
