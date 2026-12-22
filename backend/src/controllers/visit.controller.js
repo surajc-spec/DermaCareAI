@@ -208,11 +208,12 @@ export const analyzeVisitLesion = async (req, res) => {
       gradcamUrl = uploadedHeatmap.url;
     }
 
-    // 3. Multi-modal fusion check (Phase 4)
+    // 3. Multi-modal fusion check (Phase 2: Frozen CNN + Frozen BioBERT + Multi-hot Drug Vector)
     const fused = await callAiFusion(
       aiResult.raw_malignant_prob,
       visit.clinical_notes,
-      visit.medications
+      visit.medications,
+      aiResult.image_features
     );
 
     const finalLabel = fused ? fused.fused_label : aiResult.label;

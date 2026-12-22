@@ -9,6 +9,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List
+from fusion_model import extract_cnn_image_features, predict_multimodal_fusion
 
 # Suppress noisy logs
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -348,6 +349,13 @@ async def run_prediction(
     except Exception as mc_err:
         print("Multiclass inference warning:", str(mc_err))
 
+    # 5. Extract penultimate 1280-dim image features from frozen CNN for Multimodal Fusion
+    image_features = []
+    try:
+        image_features = extract_cnn_image_features(model, tensor).tolist()
+    except Exception as feat_err:
+        print("Feature extraction warning:", str(feat_err))
+
     return {
         "label": label,
         "confidence": confidence,
@@ -355,6 +363,7 @@ async def run_prediction(
         "risk_level": risk_level,
         "lesion_metrics": lesion_metrics,
         "multiclass": multiclass_result,
+        "image_features": image_features,
         "gradcam_relative_path": f"/heatmaps/{heatmap_id}",
         "gradcam_description": gradcam_description,
         "clinical_note": clinical_note,
@@ -365,13 +374,40 @@ class FusionRequest(BaseModel):
     image_prob: float
     notes_text: str
     medications: List[str]
+    image_features: Optional[List[float]] = None
 
 @app.post("/fusion/evaluate")
 def evaluate_multimodal_fusion(req: FusionRequest):
+    # Primary path: Genuine feature-level fusion (frozen CNN + frozen BioBERT + multi-hot drug vector)
+    try:
+        fusion_out = predict_multimodal_fusion(
+            image_features=req.image_features,
+            notes_text=req.notes_text,
+            medications=req.medications,
+            fallback_image_prob=req.image_prob,
+        )
+        if fusion_out is not None:
+            fused_score = fusion_out["fused_probability"]
+            fused_label, fused_confidence, fused_risk, _ = determine_risk_tier(fused_score)
+            return {
+                "fused_probability": fused_score,
+                "fused_label": fused_label,
+                "fused_confidence": fused_confidence,
+                "fused_risk_level": fused_risk,
+                "fusion_mode": fusion_out["fusion_mode"],
+                "matched_drugs": fusion_out["matched_drugs"],
+                "training_data_note": fusion_out["training_data_note"],
+                "interpretation": "Feature-level multimodal fusion: frozen MobileNetV2 + frozen BioBERT + 15-drug multi-hot vector.",
+                "disclaimer": "DECISION SUPPORT ONLY",
+            }
+    except Exception as fusion_err:
+        print("Multimodal fusion fallback warning:", str(fusion_err))
+
+    # Offline/missing-weights fallback: keyword adjustment
     base_score = req.image_prob
     text_boost = 0.0
     text_lower = req.notes_text.lower()
-    
+
     if any(k in text_lower for k in ["ulcer", "bleed", "rapid", "asymmetric", "notched", "black", "enlarged"]):
         text_boost += 0.08
     if any(k in text_lower for k in ["stable", "unchanged", "regular", "homogeneous", "shrinking"]):
@@ -385,7 +421,9 @@ def evaluate_multimodal_fusion(req: FusionRequest):
         "fused_label": fused_label,
         "fused_confidence": fused_confidence,
         "fused_risk_level": fused_risk,
-        "interpretation": "Multi-modal fusion harmonizing visual features with clinician text semantics.",
+        "fusion_mode": "keyword_heuristic_fallback",
+        "matched_drugs": [],
+        "interpretation": "Keyword-based score adjustment fallback (fusion weights or image features unavailable).",
         "disclaimer": "DECISION SUPPORT ONLY"
     }
 

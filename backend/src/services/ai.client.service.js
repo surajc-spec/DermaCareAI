@@ -27,13 +27,14 @@ export const callAiInference = async (imageBuffer, fileName, modelName = 'skin_m
   return response.data;
 };
 
-export const callAiFusion = async (imageProb, notesText, medications) => {
+export const callAiFusion = async (imageProb, notesText, medications, imageFeatures = null) => {
   try {
     const response = await axios.post(`${AI_SERVICE_URL}/fusion/evaluate`, {
       image_prob: imageProb,
       notes_text: notesText || '',
       medications: medications || [],
-    }, { timeout: 10000 });
+      image_features: imageFeatures || null,
+    }, { timeout: 15000 });
     return response.data;
   } catch (err) {
     console.warn('AI Fusion service unavailable, using direct visual probability:', err.message);
