@@ -1,0 +1,7 @@
+{
+  "label": "Triage heuristics, not clinically validated.",
+  "inconclusive_min": 0.40,
+  "inconclusive_max": 0.60,
+  "high_min": 0.60,
+  "urgent_min": 0.85
+}

@@ -260,11 +260,14 @@ export const PatientDetailPage = () => {
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3">
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-3 flex-wrap gap-y-1">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     Diagnostic Lesion Assessment
                   </span>
                   <RiskBadge level={selectedVisit.risk_level} />
+                  <span className="text-[10px] text-slate-400 italic">
+                    Triage heuristics, not clinically validated.
+                  </span>
                 </div>
 
                 {/* Explicit Cancerous vs Non-Cancerous Notification */}

@@ -13,7 +13,10 @@ export const RiskBadge = ({ level }) => {
   const currentStyle = styles[level] || 'bg-slate-50 text-slate-600 border-slate-200';
 
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide border uppercase ${currentStyle}`}>
+    <span
+      title="Triage heuristics, not clinically validated."
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide border uppercase ${currentStyle}`}
+    >
       {level ? `${level} Priority` : 'Unassigned'}
     </span>
   );

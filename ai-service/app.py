@@ -1,5 +1,6 @@
 import os
 import io
+import json
 import uuid
 import cv2
 import numpy as np
@@ -276,16 +277,28 @@ def overlay_heatmap(pil_img: Image.Image, heatmap: np.ndarray, alpha=0.4):
     overlay = (alpha * color_map + (1 - alpha) * img_arr).astype(np.uint8)
     return Image.fromarray(overlay)
 
+RISK_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "risk_config.json")
+with open(RISK_CONFIG_PATH, "r", encoding="utf-8") as _rcf:
+    RISK_CONFIG = json.load(_rcf)
+
 def determine_risk_tier(prob: float):
-    if 0.40 <= prob <= 0.60:
+    inc_min = float(RISK_CONFIG["inconclusive_min"])
+    inc_max = float(RISK_CONFIG["inconclusive_max"])
+    high_min = float(RISK_CONFIG["high_min"])
+    urgent_min = float(RISK_CONFIG["urgent_min"])
+
+    if inc_min <= prob <= inc_max:
         label = "Inconclusive"
         confidence = float(max(prob, 1.0 - prob))
         risk_level = "Medium"
-        clinical_note = "Model confidence is within uncertain boundary (40-60%). Inconclusive — Recommend specialist clinical dermoscopy or diagnostic biopsy."
-    elif prob > 0.60:
+        clinical_note = (
+            f"Model confidence is within uncertain boundary ({int(inc_min*100)}-{int(inc_max*100)}%). "
+            "Inconclusive — Recommend specialist clinical dermoscopy or diagnostic biopsy."
+        )
+    elif prob > high_min:
         label = "Malignant"
         confidence = float(prob)
-        risk_level = "Urgent" if prob >= 0.85 else "High"
+        risk_level = "Urgent" if prob >= urgent_min else "High"
         clinical_note = "Features indicate suspicious malignant morphological structure."
     else:
         label = "Benign"
@@ -302,6 +315,7 @@ def health():
         "service": "DermaCare AI Inference Microservice",
         "models_available": [f for f in os.listdir(MODELS_DIR) if f.endswith('.h5')],
         "multiclass_available": os.path.exists(os.path.join(MODELS_DIR, "skin_models_convnext_small_ham10000.pt")),
+        "risk_tier_note": RISK_CONFIG["label"],
         "disclaimer": "DECISION SUPPORT ONLY"
     }
 
